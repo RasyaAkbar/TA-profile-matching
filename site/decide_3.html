@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Re-Formation DSS prototype</title>
+<meta name="claude:search" content="A clickable walkthrough of a decision support system prototype that re-forms software teams when an urgent project arrives. It steps through data, a pass or fail gate, ROC weights, SAW fit scores, integer programming options, and the decision of the project manager. Plain tables, step tabs, and option cards on a light background. Uses invented example data.">
+<style>
+:root { --ink:#1d2430; --muted:#5b6678; --line:#d9dee7; --bg:#f6f7f9; --card:#fff; --blue:#2f5d8f; --blue-soft:#e8eff8; --green:#2e7d4f; --green-soft:#e6f4ec; --red:#b3261e; --red-soft:#fbe9e7; --amber:#8a5a00; --amber-soft:#fff4d6; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 24px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+header .title { font-weight:650; }
+header .title small { display:block; font-weight:400; color:var(--muted); font-size:13px; }
+.moment { font-size:13px; padding:4px 10px; border-radius:99px; background:var(--amber-soft); color:var(--amber); }
+nav.steps { display:flex; gap:6px; flex-wrap:wrap; padding:12px 24px; background:var(--card); border-bottom:1px solid var(--line); }
+nav.steps a { text-decoration:none; color:var(--muted); padding:6px 12px; border-radius:8px; border:1px solid var(--line); font-size:14px; }
+nav.steps a.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+main { max-width:1180px; margin:0 auto; padding:24px; }
+h1 { font-size:22px; margin:0 0 6px; }
+h2 { font-size:17px; margin:26px 0 8px; }
+p.lead { color:var(--muted); margin:0 0 18px; max-width:860px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+.grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+table { border-collapse:collapse; width:100%; background:var(--card); font-size:14px; }
+th, td { border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th { background:#eef1f5; font-weight:600; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+.yes { background:var(--green-soft); color:var(--green); font-weight:600; text-align:center; }
+.no { background:var(--red-soft); color:var(--red); text-align:center; }
+.tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; background:var(--blue-soft); color:var(--blue); margin:1px 2px; }
+.tag.red { background:var(--red-soft); color:var(--red); }
+.tag.green { background:var(--green-soft); color:var(--green); }
+.tag.amber { background:var(--amber-soft); color:var(--amber); }
+.note { font-size:13px; color:var(--muted); }
+.warn { background:var(--amber-soft); border:1px solid #f0d58a; border-radius:8px; padding:10px 14px; font-size:14px; margin:10px 0 16px; }
+.btn { display:inline-block; background:var(--blue); color:#fff; border:0; border-radius:8px; padding:8px 14px; font-size:14px; text-decoration:none; cursor:pointer; }
+.btn.light { background:var(--blue-soft); color:var(--blue); }
+.next { margin-top:22px; display:flex; justify-content:space-between; }
+input[type=text], input[type=number] { padding:6px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+input[type=text] { width:100%; }
+.bar { height:8px; background:#e3e7ee; border-radius:4px; overflow:hidden; min-width:80px; }
+.bar span { display:block; height:100%; background:var(--blue); }
+.opt { border:2px solid var(--line); }
+.opt.rec { border-color:var(--green); }
+.opt h3 { margin:0 0 8px; font-size:16px; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:8px; margin:10px 0; }
+.grid.opts { grid-template-columns:repeat(auto-fit,minmax(470px,1fr)); }
+.kpi { background:var(--bg); border-radius:8px; padding:8px; text-align:center; }
+.kpi b { display:block; font-size:19px; }
+.kpi small { color:var(--muted); font-size:12px; }
+.flow { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; }
+.flow .box { flex:1 1 150px; background:var(--blue-soft); border-radius:10px; padding:10px 12px; font-size:14px; }
+.flow .box b { display:block; color:var(--blue); }
+footer { text-align:center; color:var(--muted); font-size:12px; padding:30px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">Team Re-Formation DSS · prototype
+    <small>IT unit, Yakes Telkom · gate → ROC → SAW → binary integer programming</small></div>
+  <span class="moment">
+    Moment 2: urgent project
+    · fictional example data</span>
+</header>
+<nav class="steps">
+  <a href="index.html" class="">Start</a>
+  <a href="data.html" class="">1. Data</a><a href="gate.html" class="">2. Gate</a><a href="weights.html" class="">3. ROC weights</a><a href="fit.html" class="">4. SAW fit</a><a href="reform.html" class="">5. Options</a><a href="decide.html" class="on">6. Decision</a>
+</nav>
+<main>
+
+<h1>6. Decision of the PM</h1>
+
+<p class="lead">The PM compares the options and chooses one. The PM can still decide against the recommendation, for example when a project cannot be paused in practice.</p>
+<p><a class="btn light" href="decide_0.html">Recommended</a>
+ <a class="btn light" href="decide_1.html">Alternative 1</a>
+ <a class="btn light" href="decide_2.html">Alternative 2</a>
+ <a class="btn " href="decide_3.html">Alternative 3</a>
+ </p>
+<div class="card opt "><div class="kpis">
+  <div class="kpi"><b>2</b><small>open seats H</small></div>
+  <div class="kpi"><b>0</b><small>paused K</small></div>
+  <div class="kpi"><b>2</b><small>people pulled D</small></div>
+  <div class="kpi"><b>0.90</b><small>highest workload L</small></div>
+  <div class="kpi"><b>0.873</b><small>mean fit</small></div>
+</div>
+<p><b>Paused:</b> none<br>
+<b>Pulled:</b> <span class="tag red">P04 Dewi out of EMR (fe)</span><span class="tag red">P11 Kiki out of STOCK (fe)</span><br>
+<b>Open seats:</b> <span class="tag">1 × Front-end developer in URG</span><span class="tag">1 × QA tester in URG</span></p></div>
+
+<h2>New teams</h2>
+
+<div class="grid">
+
+<div class="card"><b>EMR</b> Electronic Medical Record
+  
+  <table style="margin-top:8px"><tr><th>Role</th><th>Person</th><th class="num">Fit</th></tr>
+  
+    
+    <tr><td>UI/UX designer</td><td>P01 Andi </td><td class="num">0.904</td></tr>
+    
+  
+    
+    <tr><td>Back-end developer</td><td>P02 Bima </td><td class="num">0.958</td></tr><tr><td>Back-end developer</td><td>P03 Citra </td><td class="num">0.758</td></tr>
+    
+  
+    
+    <tr><td>Front-end developer</td><td>P11 Kiki <span class="tag green">new</span></td><td class="num">0.588</td></tr>
+    
+  
+    
+    <tr><td>QA tester</td><td>P05 Eko </td><td class="num">0.908</td></tr>
+    
+  
+  </table>
+</div>
+
+<div class="card"><b>BOOK</b> Clinic booking app
+  
+  <table style="margin-top:8px"><tr><th>Role</th><th>Person</th><th class="num">Fit</th></tr>
+  
+    
+    <tr><td>Back-end developer</td><td>P06 Fajar </td><td class="num">0.880</td></tr>
+    
+  
+    
+    <tr><td>Front-end developer</td><td>P07 Gita </td><td class="num">0.948</td></tr>
+    
+  
+    
+    <tr><td>QA tester</td><td>P08 Hadi </td><td class="num">0.865</td></tr>
+    
+  
+  </table>
+</div>
+
+<div class="card"><b>STOCK</b> Medicine stock dashboard
+  
+  <table style="margin-top:8px"><tr><th>Role</th><th>Person</th><th class="num">Fit</th></tr>
+  
+    
+    <tr><td>UI/UX designer</td><td>P09 Indah </td><td class="num">0.948</td></tr>
+    
+  
+    
+    <tr><td>Back-end developer</td><td>P10 Joko </td><td class="num">0.776</td></tr>
+    
+  
+    
+    <tr><td>Front-end developer</td><td>P04 Dewi <span class="tag green">new</span></td><td class="num">1.000</td></tr>
+    
+  
+  </table>
+</div>
+
+<div class="card"><b>URG</b> Vaccination report (urgent, 1-week deadline)
+  
+  <table style="margin-top:8px"><tr><th>Role</th><th>Person</th><th class="num">Fit</th></tr>
+  
+    
+    <tr><td>Back-end developer</td><td>P12 Lina <span class="tag green">new</span></td><td class="num">0.948</td></tr>
+    
+  
+    
+    
+    <tr><td>Front-end developer</td><td><span class="tag red">open seat</span></td><td></td></tr>
+  
+    
+    
+    <tr><td>QA tester</td><td><span class="tag red">open seat</span></td><td></td></tr>
+  
+  </table>
+</div>
+
+</div>
+
+<h2>Workload after the change</h2>
+<table><tr><th class="num">P01</th><th class="num">P02</th><th class="num">P03</th><th class="num">P04</th><th class="num">P05</th><th class="num">P06</th><th class="num">P07</th><th class="num">P08</th><th class="num">P09</th><th class="num">P10</th><th class="num">P11</th><th class="num">P12</th></tr>
+<tr><td class="num" style="">0.90</td><td class="num" style="">0.90</td><td class="num" style="">0.90</td><td class="num" style="">0.80</td><td class="num" style="">0.90</td><td class="num" style="">0.70</td><td class="num" style="">0.70</td><td class="num" style="">0.70</td><td class="num" style="">0.70</td><td class="num" style="">0.70</td><td class="num" style="">0.90</td><td class="num" style="">0.90</td></tr></table>
+<p class="note">Limit L<sup>max</sup> = 1.0. A person already above the limit may keep the same workload but cannot get more (Equation II-8).</p>
+
+<h2>Hand-off to the recruitment module</h2>
+<div class="card">
+<p>These open seats become the missing roles in the recruitment module (Refaya), which ranks external applicants for each seat:</p>
+<ul><li>1 × Front-end developer for Vaccination report (urgent, 1-week deadline)</li><li>1 × QA tester for Vaccination report (urgent, 1-week deadline)</li></ul>
+<p class="note">When a person is hired, the person joins the data with levels on the same 1 to 5 scale and the model runs again (moment 3).</p>
+
+
+</div>
+
+<div class="next"><a class="btn light" href="reform.html">← Options</a><a class="btn light" href="index.html">Back to start</a></div>
+
+</main>
+<footer>Prototype for the final thesis proposal. All people, levels, tools, and workloads are invented examples.</footer>
+</body>
+</html>

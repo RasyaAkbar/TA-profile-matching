@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block body %}
+<h1>2. Gate</h1>
+<p class="lead">The PM confirms whether each person can use the main tool of each role (Equation II-10). For internal staff this is the judgment of the PM. For a new external hire it comes from the CV. A person who fails the gate can never take that role, however high the other levels are.</p>
+<form method="post">
+<table>
+<tr><th>Person</th>{% for r, role in d.roles.items() %}<th>{{ role.name }}<br><span class="note">main tool: {{ role.tool }}</span></th>{% endfor %}</tr>
+{% for p in d.people %}
+<tr><td>{{ pname(p.id) }}</td>
+{% for r in d.roles %}{% set ok = c.g[(p.id, r)] %}
+<td class="{{ 'yes' if ok else 'no' }}">{% if static %}{{ 'pass' if ok else 'fail' }}{% else %}<label><input type="checkbox" name="{{ p.id }}|{{ r }}" {{ 'checked' if ok }}> {{ 'pass' if ok else 'fail' }}</label>{% endif %}</td>
+{% endfor %}</tr>
+{% endfor %}
+</table>
+{% if not static %}<p><button class="btn">Save gate</button></p>{% endif %}
+</form>
+<p class="note">The main tools here (Figma, Laravel, React, Katalon) are examples. The real tools are set with the PM in the communication step.</p>
+<div class="next"><a class="btn light" href="{{ link('data') }}">← Data</a><a class="btn" href="{{ link('weights') }}">Next: ROC weights →</a></div>
+{% endblock %}

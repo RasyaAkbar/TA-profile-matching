@@ -1,0 +1,414 @@
+{
+ "_note": "FICTIONAL example data for the prototype. Names, levels, tools, and workloads are invented. Replace them with the PM data from the communication step.",
+ "roles": {
+  "uiux": {
+   "name": "UI/UX designer",
+   "tool": "Figma"
+  },
+  "be": {
+   "name": "Back-end developer",
+   "tool": "Laravel"
+  },
+  "fe": {
+   "name": "Front-end developer",
+   "tool": "React"
+  },
+  "qa": {
+   "name": "QA tester",
+   "tool": "Katalon"
+  }
+ },
+ "criteria": {
+  "main_tool": "Main tool of the role",
+  "problem": "Problem solving",
+  "comm": "Communication",
+  "domain": "Health-domain knowledge"
+ },
+ "ranking": {
+  "uiux": [
+   [
+    "main_tool"
+   ],
+   [
+    "comm"
+   ],
+   [
+    "problem"
+   ],
+   [
+    "domain"
+   ]
+  ],
+  "be": [
+   [
+    "main_tool"
+   ],
+   [
+    "problem"
+   ],
+   [
+    "comm",
+    "domain"
+   ]
+  ],
+  "fe": [
+   [
+    "main_tool"
+   ],
+   [
+    "problem"
+   ],
+   [
+    "comm"
+   ],
+   [
+    "domain"
+   ]
+  ],
+  "qa": [
+   [
+    "main_tool",
+    "problem"
+   ],
+   [
+    "domain"
+   ],
+   [
+    "comm"
+   ]
+  ]
+ },
+ "targets": {
+  "core": 5,
+  "supporting": 4
+ },
+ "settings": {
+  "L_max": 1.0,
+  "fit_threshold": 0.02,
+  "A_max": 1,
+  "protect": true
+ },
+ "projects": [
+  {
+   "id": "EMR",
+   "name": "Electronic Medical Record",
+   "type": "core",
+   "protected": true,
+   "load": 0.8,
+   "seats": {
+    "uiux": 1,
+    "be": 2,
+    "fe": 1,
+    "qa": 1
+   },
+   "team": {
+    "uiux": [
+     "P01"
+    ],
+    "be": [
+     "P02",
+     "P03"
+    ],
+    "fe": [
+     "P04"
+    ],
+    "qa": [
+     "P05"
+    ]
+   }
+  },
+  {
+   "id": "BOOK",
+   "name": "Clinic booking app",
+   "type": "supporting",
+   "load": 0.6,
+   "seats": {
+    "be": 1,
+    "fe": 1,
+    "qa": 1
+   },
+   "team": {
+    "be": [
+     "P06"
+    ],
+    "fe": [
+     "P07"
+    ],
+    "qa": [
+     "P08"
+    ]
+   }
+  },
+  {
+   "id": "STOCK",
+   "name": "Medicine stock dashboard",
+   "type": "supporting",
+   "load": 0.6,
+   "seats": {
+    "uiux": 1,
+    "be": 1,
+    "fe": 1
+   },
+   "team": {
+    "uiux": [
+     "P09"
+    ],
+    "be": [
+     "P10"
+    ],
+    "fe": [
+     "P11"
+    ]
+   }
+  },
+  {
+   "id": "URG",
+   "name": "Vaccination report (urgent, 1-week deadline)",
+   "type": "supporting",
+   "urgent": true,
+   "load": 0.7,
+   "seats": {
+    "be": 1,
+    "fe": 1,
+    "qa": 1
+   },
+   "team": {}
+  }
+ ],
+ "people": [
+  {
+   "id": "P01",
+   "name": "Andi",
+   "tools": {
+    "Figma": 5,
+    "React": 3
+   },
+   "levels": {
+    "problem": 4,
+    "comm": 4,
+    "domain": 4
+   },
+   "gate": [
+    "uiux",
+    "fe"
+   ],
+   "other_load": 0.1,
+   "external": false
+  },
+  {
+   "id": "P02",
+   "name": "Bima",
+   "tools": {
+    "Laravel": 5
+   },
+   "levels": {
+    "problem": 5,
+    "comm": 3,
+    "domain": 5
+   },
+   "gate": [
+    "be"
+   ],
+   "other_load": 0.1,
+   "external": false
+  },
+  {
+   "id": "P03",
+   "name": "Citra",
+   "tools": {
+    "Laravel": 4,
+    "React": 3
+   },
+   "levels": {
+    "problem": 4,
+    "comm": 3,
+    "domain": 3
+   },
+   "gate": [
+    "be",
+    "fe"
+   ],
+   "other_load": 0.1,
+   "external": false
+  },
+  {
+   "id": "P04",
+   "name": "Dewi",
+   "tools": {
+    "React": 5,
+    "Figma": 3
+   },
+   "levels": {
+    "problem": 4,
+    "comm": 4,
+    "domain": 4
+   },
+   "gate": [
+    "fe",
+    "uiux"
+   ],
+   "other_load": 0.2,
+   "external": false
+  },
+  {
+   "id": "P05",
+   "name": "Eko",
+   "tools": {
+    "Katalon": 5
+   },
+   "levels": {
+    "problem": 4,
+    "comm": 4,
+    "domain": 5
+   },
+   "gate": [
+    "qa"
+   ],
+   "other_load": 0.1,
+   "external": false
+  },
+  {
+   "id": "P06",
+   "name": "Fajar",
+   "tools": {
+    "Laravel": 4
+   },
+   "levels": {
+    "problem": 3,
+    "comm": 4,
+    "domain": 2
+   },
+   "gate": [
+    "be"
+   ],
+   "other_load": 0.1,
+   "external": false
+  },
+  {
+   "id": "P07",
+   "name": "Gita",
+   "tools": {
+    "React": 4,
+    "Laravel": 2
+   },
+   "levels": {
+    "problem": 4,
+    "comm": 3,
+    "domain": 3
+   },
+   "gate": [
+    "fe"
+   ],
+   "other_load": 0.1,
+   "external": false
+  },
+  {
+   "id": "P08",
+   "name": "Hadi",
+   "tools": {
+    "Katalon": 4,
+    "React": 2
+   },
+   "levels": {
+    "problem": 3,
+    "comm": 4,
+    "domain": 3
+   },
+   "gate": [
+    "qa"
+   ],
+   "other_load": 0.1,
+   "external": false
+  },
+  {
+   "id": "P09",
+   "name": "Indah",
+   "tools": {
+    "Figma": 4
+   },
+   "levels": {
+    "problem": 3,
+    "comm": 5,
+    "domain": 3
+   },
+   "gate": [
+    "uiux"
+   ],
+   "other_load": 0.1,
+   "external": false
+  },
+  {
+   "id": "P10",
+   "name": "Joko",
+   "tools": {
+    "Laravel": 3,
+    "Katalon": 3
+   },
+   "levels": {
+    "problem": 3,
+    "comm": 3,
+    "domain": 4
+   },
+   "gate": [
+    "be",
+    "qa"
+   ],
+   "other_load": 0.1,
+   "external": false
+  },
+  {
+   "id": "P11",
+   "name": "Kiki",
+   "tools": {
+    "React": 3
+   },
+   "levels": {
+    "problem": 3,
+    "comm": 3,
+    "domain": 2
+   },
+   "gate": [
+    "fe"
+   ],
+   "other_load": 0.1,
+   "external": false
+  },
+  {
+   "id": "P12",
+   "name": "Lina",
+   "tools": {
+    "Katalon": 3,
+    "Laravel": 4
+   },
+   "levels": {
+    "problem": 4,
+    "comm": 3,
+    "domain": 3
+   },
+   "gate": [
+    "qa",
+    "be"
+   ],
+   "other_load": 0.2,
+   "external": false
+  }
+ ],
+ "new_hire_example": {
+  "id": "P13",
+  "name": "Maya (new external hire)",
+  "tools": {
+   "React": 4,
+   "Figma": 2
+  },
+  "levels": {
+   "problem": 4,
+   "comm": 4,
+   "domain": 2
+  },
+  "gate": [
+   "fe"
+  ],
+  "other_load": 0.0,
+  "external": true
+ }
+}

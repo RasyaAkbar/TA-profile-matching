@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block body %}
+{% set proj = d.projects | selectattr('id', 'equalto', pid) | first %}
+{% set t = d.targets[proj.type] %}
+<h1>4. SAW fit scores</h1>
+<p class="lead">Each level is divided by the target of the project, and a level above the target counts as the target (Equation II-2). The fit score is the weighted sum (Equation II-3), from 0 to 1. Because the target is fixed, a new person never changes the scores of others.</p>
+<p>Project: {% for p in d.projects %}<a class="btn {{ '' if p.id == pid else 'light' }}" href="{{ fitlink(p.id) }}">{{ p.id }}</a> {% endfor %}</p>
+<p class="note"><b>{{ proj.name }}</b> · {{ proj.type }} application · target level {{ t }}</p>
+<div class="grid">
+{% for r, n in proj.seats.items() %}
+<div class="card"><b>{{ role_name(r) }}</b> <span class="note">({{ n }} seat{{ 's' if n > 1 }})</span>
+<table style="margin-top:8px">
+<tr><th>#</th><th>Person</th><th class="num">Fit</th><th>How it adds up</th></tr>
+{% set rows = [] %}
+{% for p in d.people %}{% if c.g[(p.id, r)] %}{% set _ = rows.append((c.u[(p.id, pid, r)], p.id)) %}{% endif %}{% endfor %}
+{% for fitv, i in rows | sort(reverse=True) %}
+<tr><td>{{ loop.index }}</td><td>{{ pname(i) }}</td><td class="num"><b>{{ '%.3f' % fitv }}</b></td>
+<td class="note">{% for crit, v, rij, w, part in c.detail[(i, pid, r)] %}{{ '%.3f' % w }}×min({{ v }},{{ t }})/{{ t }}{{ ' + ' if not loop.last }}{% endfor %}</td></tr>
+{% endfor %}
+</table>
+<p class="note">Only people who pass the gate are listed.</p>
+</div>
+{% endfor %}
+</div>
+<div class="next"><a class="btn light" href="{{ link('weights') }}">← ROC weights</a><a class="btn" href="{{ link('reform') }}">Next: run the model →</a></div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block body %}
+<h1>How the system works</h1>
+<p class="lead">The PM opens the system when a project arrives. The system goes through six steps. Steps 2 to 4 prepare the numbers, step 5 runs the integer programming model, and in step 6 the PM chooses one option.</p>
+<div class="flow">
+  <div class="box"><b>1. Data</b>People, running projects, current teams, workload, settings.</div>
+  <div class="box"><b>2. Gate</b>The PM confirms who can use the main tool of each role.</div>
+  <div class="box"><b>3. ROC weights</b>The PM ranks the criteria of each role. ROC turns the ranking into weights.</div>
+  <div class="box"><b>4. SAW fit</b>Each person gets a fit score from 0 to 1 for each role and project.</div>
+  <div class="box"><b>5. Options</b>The model re-forms all teams for each limit on people pulled and projects paused.</div>
+  <div class="box"><b>6. Decision</b>The PM picks one option. Open seats go to the recruitment module.</div>
+</div>
+
+<h2>Choose the moment</h2>
+<p class="lead">The same model serves three moments (Figure II-1 of the proposal).</p>
+<div class="grid">
+  <div class="card"><b>Moment 1: normal new project</b><p class="note">A new project starts without deadline pressure. Nobody is moved (ε = 0, k = 0). Empty seats stay open for hiring.</p>
+    {% if static %}<span class="note">Available in the Python version.</span>{% else %}<a class="btn light" href="/moment/normal">Start moment 1</a>{% endif %}</div>
+  <div class="card"><b>Moment 2: urgent project</b><p class="note">An urgent project with a one-week deadline arrives while three projects run. The model is solved for several limits on people pulled and projects paused.</p>
+    {% if static %}<a class="btn" href="data.html">Walk through moment 2</a>{% else %}<a class="btn" href="/moment/urgent">Start moment 2</a>{% endif %}</div>
+  <div class="card"><b>Moment 3: re-run after a new person joins</b><p class="note">A person hired through the recruitment module joins with levels on the same 1 to 5 scale. The model runs again.</p>
+    {% if static %}<span class="note">Available in the Python version.</span>{% else %}<a class="btn light" href="/moment/rerun">Start moment 3</a>{% endif %}</div>
+</div>
+{% if not static %}<p class="note"><a href="/reset">Reset all data to the sample</a></p>{% endif %}
+{% endblock %}

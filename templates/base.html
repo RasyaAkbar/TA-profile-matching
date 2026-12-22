@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Re-Formation DSS prototype</title>
+<meta name="claude:search" content="A clickable walkthrough of a decision support system prototype that re-forms software teams when an urgent project arrives. It steps through data, a pass or fail gate, ROC weights, SAW fit scores, integer programming options, and the decision of the project manager. Plain tables, step tabs, and option cards on a light background. Uses invented example data.">
+<style>
+:root { --ink:#1d2430; --muted:#5b6678; --line:#d9dee7; --bg:#f6f7f9; --card:#fff; --blue:#2f5d8f; --blue-soft:#e8eff8; --green:#2e7d4f; --green-soft:#e6f4ec; --red:#b3261e; --red-soft:#fbe9e7; --amber:#8a5a00; --amber-soft:#fff4d6; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 24px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+header .title { font-weight:650; }
+header .title small { display:block; font-weight:400; color:var(--muted); font-size:13px; }
+.moment { font-size:13px; padding:4px 10px; border-radius:99px; background:var(--amber-soft); color:var(--amber); }
+nav.steps { display:flex; gap:6px; flex-wrap:wrap; padding:12px 24px; background:var(--card); border-bottom:1px solid var(--line); }
+nav.steps a { text-decoration:none; color:var(--muted); padding:6px 12px; border-radius:8px; border:1px solid var(--line); font-size:14px; }
+nav.steps a.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+main { max-width:1180px; margin:0 auto; padding:24px; }
+h1 { font-size:22px; margin:0 0 6px; }
+h2 { font-size:17px; margin:26px 0 8px; }
+p.lead { color:var(--muted); margin:0 0 18px; max-width:860px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+.grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+table { border-collapse:collapse; width:100%; background:var(--card); font-size:14px; }
+th, td { border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th { background:#eef1f5; font-weight:600; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+.yes { background:var(--green-soft); color:var(--green); font-weight:600; text-align:center; }
+.no { background:var(--red-soft); color:var(--red); text-align:center; }
+.tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; background:var(--blue-soft); color:var(--blue); margin:1px 2px; }
+.tag.red { background:var(--red-soft); color:var(--red); }
+.tag.green { background:var(--green-soft); color:var(--green); }
+.tag.amber { background:var(--amber-soft); color:var(--amber); }
+.note { font-size:13px; color:var(--muted); }
+.warn { background:var(--amber-soft); border:1px solid #f0d58a; border-radius:8px; padding:10px 14px; font-size:14px; margin:10px 0 16px; }
+.btn { display:inline-block; background:var(--blue); color:#fff; border:0; border-radius:8px; padding:8px 14px; font-size:14px; text-decoration:none; cursor:pointer; }
+.btn.light { background:var(--blue-soft); color:var(--blue); }
+.next { margin-top:22px; display:flex; justify-content:space-between; }
+input[type=text], input[type=number] { padding:6px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+input[type=text] { width:100%; }
+.bar { height:8px; background:#e3e7ee; border-radius:4px; overflow:hidden; min-width:80px; }
+.bar span { display:block; height:100%; background:var(--blue); }
+.opt { border:2px solid var(--line); }
+.opt.rec { border-color:var(--green); }
+.opt h3 { margin:0 0 8px; font-size:16px; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:8px; margin:10px 0; }
+.grid.opts { grid-template-columns:repeat(auto-fit,minmax(470px,1fr)); }
+.kpi { background:var(--bg); border-radius:8px; padding:8px; text-align:center; }
+.kpi b { display:block; font-size:19px; }
+.kpi small { color:var(--muted); font-size:12px; }
+.flow { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; }
+.flow .box { flex:1 1 150px; background:var(--blue-soft); border-radius:10px; padding:10px 12px; font-size:14px; }
+.flow .box b { display:block; color:var(--blue); }
+footer { text-align:center; color:var(--muted); font-size:12px; padding:30px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">Team Re-Formation DSS · prototype
+    <small>IT unit, Yakes Telkom · gate → ROC → SAW → binary integer programming</small></div>
+  <span class="moment">
+    {% if moment == 'normal' %}Moment 1: normal new project{% elif moment == 'rerun' %}Moment 3: re-run after a new person joins{% else %}Moment 2: urgent project{% endif %}
+    · fictional example data</span>
+</header>
+<nav class="steps">
+  <a href="{{ link('index') }}" class="{{ 'on' if active=='index' }}">Start</a>
+  {% for key, label in STEPS %}<a href="{{ link(key) }}" class="{{ 'on' if active==key }}">{{ label }}</a>{% endfor %}
+</nav>
+<main>
+{% block body %}{% endblock %}
+</main>
+<footer>Prototype for the final thesis proposal. All people, levels, tools, and workloads are invented examples.</footer>
+</body>
+</html>

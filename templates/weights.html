@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block body %}
+<h1>3. ROC weights</h1>
+<p class="lead">The PM ranks the criteria of each role from most to least important. ROC turns the ranking into weights (Equation II-1). Criteria marked as equally important share the average of their ROC weights. The PM then checks the weights on this screen.</p>
+{% if error %}<div class="warn">{{ error }}</div>{% endif %}
+<form method="post">
+<div class="grid">
+{% for r, role in d.roles.items() %}
+<div class="card"><b>{{ role.name }}</b>
+  <p class="note">Ranking ( &gt; more important, = equally important):</p>
+  {% if static %}<code>{{ text[r] }}</code>{% else %}<input type="text" name="{{ r }}" value="{{ text[r] }}">{% endif %}
+  <table style="margin-top:10px">
+  <tr><th>Criterion</th><th class="num">Weight</th><th></th></tr>
+  {% for crit, w in c.w[r].items() %}
+  <tr><td>{{ crit_name(crit) }}{% if crit == 'main_tool' %} ({{ role.tool }}){% endif %}</td><td class="num">{{ '%.4f' % w }}</td><td><div class="bar"><span style="width:{{ (w*100)|round(0) }}%"></span></div></td></tr>
+  {% endfor %}
+  </table>
+</div>
+{% endfor %}
+</div>
+{% if not static %}<p><button class="btn">Recalculate weights</button> <span class="note">Keys: main_tool, problem, comm, domain</span></p>{% endif %}
+</form>
+<div class="warn">ROC gives the first criterion a large weight. If the top two criteria feel almost equal, mark them with "=" (as in the QA tester example).</div>
+<div class="next"><a class="btn light" href="{{ link('gate') }}">← Gate</a><a class="btn" href="{{ link('fit') }}">Next: SAW fit →</a></div>
+{% endblock %}

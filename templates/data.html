@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block body %}
+<h1>1. Data</h1>
+<p class="lead">The PM enters the people, the running projects, who works where, and the share of a working week for each seat. In the real system these come from the communication step. Here they are invented.</p>
+
+<h2>Projects and seats</h2>
+<table>
+<tr><th>Project</th><th>Type</th><th class="num">Target</th><th class="num">Load per seat</th><th>Seats needed</th><th>Current team</th><th>Status</th></tr>
+{% for p in d.projects %}
+<tr><td><b>{{ p.id }}</b> {{ p.name }}</td><td>{{ p.type }}</td><td class="num">{{ d.targets[p.type] }}</td><td class="num">{{ p.load }}</td>
+<td>{% for r, n in p.seats.items() %}<span class="tag">{{ n }} × {{ role_name(r) }}</span>{% endfor %}</td>
+<td>{% for r, ids in p.get('team', {}).items() %}{% for i in ids %}{{ pname(i) }} ({{ r }})<br>{% endfor %}{% else %}<span class="note">nobody yet</span>{% endfor %}</td>
+<td>{% if p.get('urgent') %}<span class="tag red">urgent</span>{% endif %}{% if p.get('protected') %}<span class="tag green">protected</span>{% endif %}</td></tr>
+{% endfor %}
+</table>
+
+<h2>People</h2>
+<table>
+<tr><th>Person</th><th>Now in</th><th>Tools (level 1 to 5)</th><th class="num">Problem solving</th><th class="num">Communication</th><th class="num">Health domain</th><th class="num">Work outside projects</th><th class="num">Current workload</th></tr>
+{% for p in d.people %}
+<tr><td>{{ pname(p.id) }}{% if p.external %} <span class="tag amber">new hire</span>{% endif %}</td><td>{{ where.get(p.id, '—free—') }}</td>
+<td>{% for t, v in p.tools.items() %}<span class="tag">{{ t }} {{ v }}</span>{% endfor %}</td>
+<td class="num">{{ p.levels.problem }}</td><td class="num">{{ p.levels.comm }}</td><td class="num">{{ p.levels.domain }}</td>
+<td class="num">{{ p.other_load }}</td><td class="num">{{ loads[p.id] }}</td></tr>
+{% endfor %}
+</table>
+<p class="note">Workload = work outside projects + load of the seat (Equation II-7). 1.0 is a full working week.</p>
+
+<h2>Settings</h2>
+<form method="post" class="card">
+  <div class="grid">
+    <label>Workload limit L<sup>max</sup><br><input type="number" step="0.05" name="L_max" value="{{ d.settings.L_max }}" {{ 'disabled' if static }}></label>
+    <label>Minimum gain in mean fit to show an option<br><input type="number" step="0.01" name="fit_threshold" value="{{ d.settings.fit_threshold }}" {{ 'disabled' if static }}></label>
+    <label>Projects per person A<sup>max</sup><br><input type="number" min="1" max="2" name="A_max" value="{{ d.settings.A_max }}" {{ 'disabled' if static }}></label>
+    <label><input type="checkbox" name="protect" {{ 'checked' if d.settings.protect }} {{ 'disabled' if static }}> Protect the EMR (no pause, no new open seat)</label>
+  </div>
+  {% if not static %}<p><button class="btn">Save settings</button> <span class="note">Set A<sup>max</sup> to 2 to try the sharing scenario of Chapter III.</span></p>{% endif %}
+</form>
+<div class="next"><span></span><a class="btn" href="{{ link('gate') }}">Next: gate →</a></div>
+{% endblock %}

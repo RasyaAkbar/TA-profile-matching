@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block body %}
+<h1>5. Re-formation options</h1>
+<p class="lead">The model re-forms all teams at once. For each limit ε on people pulled and each number k of paused projects, it solves four goals in a fixed order (Equation II-13): fewest open seats, then the lowest highest workload, then the highest total fit, then the fewest people pulled. It always keeps the rules: seats, one role per project, projects per person, workload limit, protected EMR, and the gate.</p>
+
+{% if c.rec %}
+<div class="grid opts">
+{% for o in [c.rec] + c.alts %}
+<div class="card opt {{ 'rec' if loop.first }}">
+  <h3>{% if loop.first %}<span class="tag green">Recommended</span>{% else %}Alternative {{ loop.index - 1 }}{% endif %}</h3>
+  {% include '_option.html' %}
+  {% if static %}<a class="btn {{ '' if loop.first else 'light' }}" href="{{ decidelink(loop.index0) }}">See the teams of this option</a>
+  {% else %}<form method="post" action="/decide"><input type="hidden" name="choice" value="{{ loop.index0 }}"><button class="btn {{ '' if loop.first else 'light' }}">Choose this option</button></form>{% endif %}
+</div>
+{% endfor %}
+</div>
+{% else %}<div class="warn">No option satisfies the rules. Check the gate and the workload limit.</div>{% endif %}
+
+<div class="warn"><b>Prototype choices to confirm.</b> The proposal does not say how the recommended option is picked. Here it is the option with the fewest open seats, then the fewest paused projects, then the fewest people pulled. Options that another option beats on every measure are hidden.</div>
+
+<h2>All model runs (ε-constraint loop)</h2>
+<p class="note">Each row is one run of the model. "Shown" means the option passed the rule of the proposal: with the same k, an option that pulls more people is shown only if it fills a seat, lowers the highest workload, or raises the mean fit by at least {{ d.settings.fit_threshold }}.</p>
+<table>
+<tr><th class="num">k paused</th><th class="num">ε limit</th><th>Result</th><th class="num">H</th><th class="num">L</th><th class="num">F</th><th class="num">D</th><th>Paused</th><th>Shown to PM</th></tr>
+{% set shown_ids = ([c.rec] + c.alts) if c.rec else [] %}
+{% for run in c.runs %}{% set o = run.result %}
+<tr><td class="num">{{ run.k }}</td><td class="num">{{ run.eps }}</td>
+{% if o %}<td>optimal</td><td class="num">{{ o.H }}</td><td class="num">{{ '%.2f' % o.L }}</td><td class="num">{{ '%.3f' % o.F }}</td><td class="num">{{ o.D }}</td><td>{{ o.paused | join(', ') or '—' }}</td>
+<td>{% if o in shown_ids %}<span class="tag green">yes</span>{% elif o in c.options %}<span class="tag">kept, not in top 4</span>{% else %}—{% endif %}</td>
+{% else %}<td colspan="7" class="note">no solution with these limits</td>{% endif %}</tr>
+{% endfor %}
+</table>
+<div class="next"><a class="btn light" href="{{ link('fit') }}">← SAW fit</a><a class="btn" href="{{ link('decide') }}">Next: decision →</a></div>
+{% endblock %}

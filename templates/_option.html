@@ -1,0 +1,10 @@
+<div class="kpis">
+  <div class="kpi"><b>{{ o.H }}</b><small>open seats H</small></div>
+  <div class="kpi"><b>{{ o.k }}</b><small>paused K</small></div>
+  <div class="kpi"><b>{{ o.D }}</b><small>people pulled D</small></div>
+  <div class="kpi"><b>{{ '%.2f' % o.L }}</b><small>highest workload L</small></div>
+  <div class="kpi"><b>{{ '%.3f' % o.mean_fit }}</b><small>mean fit</small></div>
+</div>
+<p><b>Paused:</b> {% for p in o.paused %}<span class="tag amber">{{ proj_name(p) }}</span>{% else %}none{% endfor %}<br>
+<b>Pulled:</b> {% for i, p, r in o.pulled %}<span class="tag red">{{ pname(i) }} out of {{ p }} ({{ r }})</span>{% else %}nobody{% endfor %}<br>
+<b>Open seats:</b> {% for p, r, n in o.open %}<span class="tag">{{ n }} × {{ role_name(r) }} in {{ p }}</span>{% else %}none{% endfor %}</p>

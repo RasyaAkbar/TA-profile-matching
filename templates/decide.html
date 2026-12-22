@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block body %}
+<h1>6. Decision of the PM</h1>
+{% if chosen %}{% set o = chosen %}
+<p class="lead">The PM compares the options and chooses one. The PM can still decide against the recommendation, for example when a project cannot be paused in practice.</p>
+<p>{% for s in shown %}{% if static %}<a class="btn {{ '' if loop.index0 == choice else 'light' }}" href="{{ decidelink(loop.index0) }}">{{ 'Recommended' if loop.first else 'Alternative ' ~ (loop.index - 1) }}</a>
+{% else %}<form method="post" style="display:inline"><input type="hidden" name="choice" value="{{ loop.index0 }}"><button class="btn {{ '' if loop.index0 == choice else 'light' }}">{{ 'Recommended' if loop.first else 'Alternative ' ~ (loop.index - 1) }}</button></form>{% endif %} {% endfor %}</p>
+<div class="card opt {{ 'rec' if choice == 0 }}">{% include '_option.html' %}</div>
+
+<h2>New teams</h2>
+{% set x0 = {} %}
+<div class="grid">
+{% for p in d.projects %}
+<div class="card"><b>{{ p.id }}</b> {{ p.name }}
+  {% if p.id in o.paused %}<p><span class="tag amber">paused</span> Its people are free for other projects.</p>
+  {% else %}
+  <table style="margin-top:8px"><tr><th>Role</th><th>Person</th><th class="num">Fit</th></tr>
+  {% for r, ids in o.teams[p.id].items() %}
+    {% set before = p.get('team', {}).get(r, []) %}
+    {% for i in ids %}<tr><td>{{ role_name(r) }}</td><td>{{ pname(i) }} {% if i not in before %}<span class="tag green">new</span>{% endif %}</td><td class="num">{{ '%.3f' % c.u[(i, p.id, r)] }}</td></tr>{% endfor %}
+    {% for n in range(p.seats[r] - ids|length) %}<tr><td>{{ role_name(r) }}</td><td><span class="tag red">open seat</span></td><td></td></tr>{% endfor %}
+  {% endfor %}
+  </table>{% endif %}
+</div>
+{% endfor %}
+</div>
+
+<h2>Workload after the change</h2>
+<table><tr>{% for i, l in o.loads.items() %}<th class="num">{{ i }}</th>{% endfor %}</tr>
+<tr>{% for i, l in o.loads.items() %}<td class="num" style="{{ 'color:var(--red);font-weight:600' if l > d.settings.L_max }}">{{ '%.2f' % l }}</td>{% endfor %}</tr></table>
+<p class="note">Limit L<sup>max</sup> = {{ d.settings.L_max }}. A person already above the limit may keep the same workload but cannot get more (Equation II-8).</p>
+
+<h2>Hand-off to the recruitment module</h2>
+<div class="card">
+{% if o.open %}<p>These open seats become the missing roles in the recruitment module (Refaya), which ranks external applicants for each seat:</p>
+<ul>{% for p, r, n in o.open %}<li>{{ n }} × {{ role_name(r) }} for {{ proj_name(p) }}</li>{% endfor %}</ul>
+<p class="note">When a person is hired, the person joins the data with levels on the same 1 to 5 scale and the model runs again (moment 3).</p>
+{% if not static %}<a class="btn light" href="/moment/rerun">Add the example hire and re-run (moment 3)</a>{% endif %}
+{% else %}<p>Every seat is filled. Nothing goes to the recruitment module.</p>{% endif %}
+</div>
+{% else %}<div class="warn">No option to decide on.</div>{% endif %}
+<div class="next"><a class="btn light" href="{{ link('reform') }}">← Options</a><a class="btn light" href="{{ link('index') }}">Back to start</a></div>
+{% endblock %}
