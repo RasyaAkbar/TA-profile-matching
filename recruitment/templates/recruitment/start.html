@@ -1,0 +1,29 @@
+{% extends "recruitment/base.html" %}
+{% block content %}
+<h1>How the system works</h1>
+<p class="lead">The PM opens this module when the team re-formation module leaves a seat open and an external helper is needed. Steps 2 and 3 turn the candidate's documents and interview into levels, step 4 is the PM's check, and steps 5 and 6 place the candidate in the matrix.</p>
+<div class="flow">
+  <div class="box"><b>1. Candidate</b>The PM picks the role of the open seat and confirms written consent. The candidate gets a code, not a name.</div>
+  <div class="box"><b>2. Documents</b>CV, LinkedIn PDF, portfolio and certificates. The local LLM gives each competence criterion a level from 1 to 5 with a quote.</div>
+  <div class="box"><b>3. Interview</b>Whisper transcribes the recording, which is then deleted. The PM corrects the transcript, and the LLM rates the five Big Five traits.</div>
+  <div class="box"><b>4. Check</b>Quotes not found in the document are flagged. The PM checks them and can change any level, and every save goes into the change log.</div>
+  <div class="box"><b>5. SAW</b>The levels are combined with their weights into one competence value and one willingness value from 1 to 5.</div>
+  <div class="box"><b>6. Matrix</b>The candidate lands in one of 25 cells. The PM sets the axis weights and reads the ranked list.</div>
+</div>
+
+<h2>Choose the moment</h2>
+<p class="lead">The module is used at three moments while the PM looks for one external helper.</p>
+<div class="grid">
+  <div class="card"><b>Moment 1: a candidate applies</b>
+    <p class="note">The candidate sends a CV and other documents for the open role. The PM creates the candidate and uploads them, and the competence levels appear first.</p>
+    <a class="btn" href="{{ url_for('recruitment.index') }}">Start moment 1</a></div>
+  <div class="card"><b>Moment 2: after the interview</b>
+    <p class="note">The PM records the interview and uploads it on the candidate's page. Once the willingness levels are checked, the candidate can be summarized and added to the matrix.</p>
+    <a class="btn light" href="{{ url_for('recruitment.index') }}">Start moment 2</a></div>
+  <div class="card"><b>Moment 3: choosing the helper</b>
+    <p class="note">Several candidates are in the matrix. The PM sets the axis weights, compares the ranking and the summaries, and makes the final choice. The new person then joins the team re-formation module.</p>
+    <a class="btn light" href="{{ url_for('recruitment.matrix') }}">Start moment 3</a>
+    <p class="note"><a href="{{ url_for('set_moment', m='rerun') }}">Open moment 3 of team re-formation</a></p></div>
+</div>
+<div class="next"><span></span><a class="btn" href="{{ url_for('recruitment.index') }}">Next: candidates →</a></div>
+{% endblock %}

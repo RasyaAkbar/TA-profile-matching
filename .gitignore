@@ -1,0 +1,3 @@
+__pycache__/
+# Candidate documents, transcripts and levels: never commit them
+recruitment/data/

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competence–Willingness Matrix prototype</title>
+{# The page reloads itself every 3 seconds while the AI is working. Keep this line. #}
+{% if refresh %}<meta http-equiv="refresh" content="3">{% endif %}
+{# The shared look lives in the website's templates/_style.html; below is only what this module adds #}
+{% include '_style.html' %}
+<style>
+a { color:var(--blue); }
+select, textarea { padding:6px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; color:inherit; background:#fff; }
+textarea { width:100%; resize:vertical; }
+label { display:block; margin:0 0 12px; }
+label.check { display:flex; gap:8px; align-items:baseline; }
+.btn:hover { background:#264d77; } .btn.light:hover { background:#d9e5f3; }
+.btn.quiet { background:none; color:var(--muted); padding-left:0; } .btn.quiet:hover { color:var(--red); }
+.flag { color:var(--red); font-weight:600; }
+.alert { background:var(--red-soft); border:1px solid #f1c4bf; border-radius:8px; padding:10px 14px; font-size:14px; margin:10px 0 16px; color:var(--red); }
+blockquote { margin:6px 0 0; padding-left:10px; border-left:2px solid var(--line); color:var(--muted); font-size:14px; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--bg); padding:12px; border-radius:8px; max-height:320px; overflow:auto; font-size:13px; }
+summary { cursor:pointer; color:var(--blue); font-size:14px; }
+.cols { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:20px; align-items:start; }
+.cols > * { min-width:0; }
+.card > :first-child { margin-top:0; } .card > :last-child { margin-bottom:0; }
+.lvl { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px; } .lvl input[type=text] { flex:1; width:auto; min-width:140px; } .cols h2:first-child { margin-top:0; }
+.scroll { overflow-x:auto; }
+.matrix td { height:72px; width:18%; } .matrix th { text-align:center; }
+.matrix td[data-zone="Ready"] { background:var(--green-soft); }
+.matrix td[data-zone="Able but less willing"] { background:var(--blue-soft); }
+.matrix td[data-zone="Willing but less able"] { background:var(--amber-soft); }
+.matrix td[data-zone="Not ready"] { background:#eef1f5; }
+.point { display:inline-block; background:var(--ink); color:#fff; border-radius:99px; padding:2px 10px; margin:2px; font-size:13px; font-weight:600; text-decoration:none; }
+.point:hover { background:var(--blue); }
+.legend { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:8px; font-size:13px; color:var(--muted); }
+.legend span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; background:var(--c); border:1px solid var(--line); }
+.msg { margin:0 0 14px; } .msg.me { background:var(--blue-soft); border-radius:10px; padding:8px 12px; margin-left:20%; }
+@media (max-width:900px) { .cols { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+{% include '_modules.html' %}
+<header>
+  <div class="title">Competence–Willingness Matrix · prototype
+    <small>IT unit, Yakes Telkom · documents and interview → local LLM → SAW → 5×5 matrix</small></div>
+  <span class="moment">Local AI only · candidates shown as codes</span>
+</header>
+{% set step = {'recruitment.start': 'start', 'recruitment.matrix': 'matrix', 'recruitment.change_log': 'log'}.get(request.endpoint, 'candidates') %}
+<nav class="steps">
+  <a href="{{ url_for('recruitment.start') }}" class="{{ 'on' if step == 'start' }}">Start</a>
+  <a href="{{ url_for('recruitment.index') }}" class="{{ 'on' if step == 'candidates' }}">1. Candidates</a>
+  <a href="{{ url_for('recruitment.matrix') }}" class="{{ 'on' if step == 'matrix' }}">2. Matrix</a>
+  <a href="{{ url_for('recruitment.change_log') }}" class="{{ 'on' if step == 'log' }}">3. Change log</a>
+</nav>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer>Prototype for the final thesis proposal. Candidates get a code (C01, C02, …) instead of a name.</footer>
+</body>
+</html>

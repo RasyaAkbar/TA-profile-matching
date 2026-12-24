@@ -1,0 +1,55 @@
+{% extends "recruitment/base.html" %}
+{% block content %}
+<h1>{{ d.name }}</h1>
+<p class="lead">{{ d.type_name }} of {{ code }}. {% if d.status == "done" %}Check each level against its quote. Saving a level, changed or not, records it in the change log.{% endif %}</p>
+
+{% if d.status == "working" %}
+  <div class="warn">The AI is working on this file. This page updates by itself.</div>
+{% elif d.error %}
+  <div class="alert" role="alert">{{ d.error }}</div>
+{% endif %}
+
+{% if d.status == "transcript" %}
+  <form class="card" method="post" action="{{ url_for('recruitment.assess_transcript', document_id=d.id) }}">
+    <h2>Check the transcript</h2>
+    <p class="note">Compare it with your recording. Correct mistakes, remove names, and remove or label what the interviewer says.</p>
+    <p><textarea name="text" rows="20" aria-label="Transcript">{{ d.text }}</textarea></p>
+    <button class="btn">Assess transcript</button>
+  </form>
+{% elif d.status == "done" %}
+  <div class="scroll">
+  <table>
+    <tr><th>Criterion</th><th>Evidence</th><th class="num">AI level</th><th>Level set by the PM</th></tr>
+    {% for r in d.ratings %}
+    <tr>
+      <td><b>{{ r.label }}</b></td>
+      <td>
+        {{ r.detail }}
+        {% for q in r.quotes %}<blockquote>“{{ q }}”</blockquote>{% endfor %}
+        {% if r.flagged %}<p class="flag">The evidence was not found in the document. Check this level and save it.</p>{% endif %}
+      </td>
+      <td class="num">{{ r.ai_level }}</td>
+      <td>
+        <form class="lvl" method="post" action="{{ url_for('recruitment.correct', rating_id=r.id) }}">
+          <select name="level" aria-label="Level for {{ r.label }}">
+            {% for n in range(1, 6) %}<option {{ "selected" if n == r.level }}>{{ n }}</option>{% endfor %}
+          </select>
+          <input type="text" name="reason" maxlength="300" placeholder="Reason (optional)" aria-label="Reason for {{ r.label }}">
+          <button class="btn light">Save</button>
+        </form>
+        {% if r.level != r.ai_level %}<span class="tag amber">changed from {{ r.ai_level }}</span>{% elif r.reviewed %}<span class="tag green">checked</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  <details><summary>Show the text the AI read</summary><pre>{{ d.text }}</pre></details>
+{% endif %}
+
+<div class="next">
+  <a class="btn light" href="{{ url_for('recruitment.candidate', candidate_id=d.candidate_id) }}">← Back to {{ code }}</a>
+  <form method="post" action="{{ url_for('recruitment.delete_document', document_id=d.id) }}" onsubmit="return confirm('Delete this file and its levels?')">
+    <button class="btn quiet">Delete this file</button>
+  </form>
+</div>
+{% endblock %}

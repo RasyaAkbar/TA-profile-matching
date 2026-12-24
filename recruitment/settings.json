@@ -1,0 +1,52 @@
+{
+  "note": "The PM can change these values without coding. Restart the website afterwards. Criteria for the back-end, front-end and QA roles are placeholders to confirm with the PM.",
+  "aiModel": "qwen3.5:2b",
+  "whisperModel": "small",
+  "interviewLanguage": "id",
+  "summaryLanguage": "English",
+  "skillRubric": "1 = no evidence or only mentioned, 2 = studied, 3 = used in one project, 4 = used in several projects, 5 = led or taught others",
+  "teamLacksImportance": 5,
+  "roles": {
+    "UI/UX designer": [
+      {"id": "design_tool", "label": "Design tool (Figma or Adobe XD)", "importance": 3, "teamLacks": false},
+      {"id": "user_needs", "label": "Understanding of user needs and screen layout", "importance": 3, "teamLacks": false},
+      {"id": "prototype", "label": "Building a working prototype", "importance": 3, "teamLacks": false},
+      {"id": "handoff", "label": "Handoff to front-end developers", "importance": 3, "teamLacks": false},
+      {"id": "usability_testing", "label": "Usability testing", "importance": 3, "teamLacks": false}
+    ],
+    "Back-end developer": [
+      {"id": "backend_framework", "label": "Back-end framework (Laravel or Node.js)", "importance": 3, "teamLacks": false},
+      {"id": "api", "label": "Building APIs", "importance": 3, "teamLacks": false},
+      {"id": "database", "label": "Database design", "importance": 3, "teamLacks": false}
+    ],
+    "Front-end developer": [
+      {"id": "frontend_framework", "label": "Front-end framework (React)", "importance": 3, "teamLacks": false},
+      {"id": "responsive_ui", "label": "Building clickable, responsive screens", "importance": 3, "teamLacks": false},
+      {"id": "api_integration", "label": "Connecting screens to an API", "importance": 3, "teamLacks": false}
+    ],
+    "QA tester": [
+      {"id": "test_cases", "label": "Writing test cases", "importance": 3, "teamLacks": false},
+      {"id": "test_automation", "label": "Test automation (Katalon)", "importance": 3, "teamLacks": false},
+      {"id": "bug_reports", "label": "Bug reporting", "importance": 3, "teamLacks": false}
+    ]
+  },
+  "extraCriteria": [
+    {"id": "project_tracking", "label": "Use of Jira or Trello", "importance": 2},
+    {"id": "health_domain", "label": "Health-domain projects", "importance": 2}
+  ],
+  "yearsImportance": 4,
+  "projectsImportance": 4,
+  "certificateImportance": 2,
+  "certificateFullYears": 3,
+  "issuerLevels": {
+    "5": ["Amazon Web Services", "AWS", "Microsoft", "Google Cloud", "Oracle", "Cisco", "ISTQB", "BNSP"],
+    "3": ["Coursera", "Udemy", "Dicoding", "edX", "LinkedIn Learning", "Google"]
+  },
+  "traits": [
+    {"id": "conscientiousness", "label": "Conscientiousness", "importance": 0.41, "rubric": "organized, reliable, finishes tasks"},
+    {"id": "extraversion", "label": "Extraversion", "importance": 0.38, "rubric": "energetic, talkative, takes initiative with people"},
+    {"id": "openness", "label": "Openness", "importance": 0.38, "rubric": "curious, creative, likes new ideas"},
+    {"id": "emotional_stability", "label": "Emotional stability", "importance": 0.36, "rubric": "calm under pressure, not easily worried"},
+    {"id": "agreeableness", "label": "Agreeableness", "importance": 0.27, "rubric": "respectful, helpful, trusts others"}
+  ]
+}

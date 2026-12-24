@@ -1,0 +1,32 @@
+{% extends "recruitment/base.html" %}
+{% block content %}
+<h1>3. Change log</h1>
+<p class="lead">Every level the PM saves is recorded here, changed or kept. The agreement between the AI and the PM is counted from these levels.</p>
+
+{% if agreement.total %}
+<div class="card">
+<div class="kpis">
+  <div class="kpi"><b>{{ agreement.total }}</b><small>levels</small></div>
+  <div class="kpi"><b>{{ (100 * agreement.same / agreement.total)|round|int }}%</b><small>same as the AI ({{ agreement.same }})</small></div>
+  <div class="kpi"><b>{{ (100 * agreement.within_one / agreement.total)|round|int }}%</b><small>within one level ({{ agreement.within_one }})</small></div>
+</div>
+<p class="note">Levels nobody has changed count as the same. The target is at least 80% within one level.</p>
+</div>
+{% endif %}
+
+<h2>Changes</h2>
+{% if changes %}
+<div class="scroll">
+<table>
+  <tr><th>Time</th><th>Candidate</th><th>Document</th><th>Criterion</th><th class="num">AI level</th><th>Change</th><th>Reason</th></tr>
+  {% for c in changes %}
+  <tr>
+    <td>{{ c.at }}</td><td>{{ c.candidate }}</td><td>{{ c.document }}</td><td>{{ c.label }}</td><td class="num">{{ c.ai_level }}</td>
+    <td>{% if c.old_level == c.new_level %}<span class="tag green">kept {{ c.new_level }}</span>{% else %}<span class="tag amber">{{ c.old_level }} to {{ c.new_level }}</span>{% endif %}</td><td>{{ c.reason }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}<p class="note">No changes yet.</p>{% endif %}
+<div class="next"><a class="btn light" href="{{ url_for('recruitment.matrix') }}">← Back: matrix</a><span></span></div>
+{% endblock %}

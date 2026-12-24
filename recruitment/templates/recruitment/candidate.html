@@ -1,0 +1,68 @@
+{% extends "recruitment/base.html" %}
+{% block content %}
+<h1>{{ c.code }} {{ c.role }}</h1>
+<p class="lead">Upload what the candidate sent: CV, LinkedIn PDF, portfolio and certificates for competence, and the interview recording for willingness. Open a file to check its levels.</p>
+
+<div class="cols">
+  <div>
+    <h2>Documents</h2>
+    {% if c.documents %}
+    <table>
+      <tr><th>File</th><th>Type</th><th>Status</th></tr>
+      {% for d in c.documents %}
+      <tr>
+        <td><a href="{{ url_for('recruitment.document', document_id=d.id) }}">{{ d.name }}</a></td>
+        <td>{{ d.type_name }}</td>
+        <td>
+          {% if d.status == "working" %}<span class="tag">The AI is reading this file</span>
+          {% elif d.status == "transcript" %}<span class="tag amber">Check the transcript</span>
+          {% elif d.status == "error" %}<span class="flag">{{ d.error }}</span>
+          {% elif d.flagged %}<span class="tag red">Check {{ d.flagged }} flagged</span>
+          {% else %}<span class="tag green">Done</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="note">No files yet.</p>{% endif %}
+
+    <h2>Place in the matrix</h2>
+    <div class="card">
+      {% if c.point %}<p><b>Competence {{ c.point.competence }}, willingness {{ c.point.willingness }}</b> · {{ c.point.zone }}</p>{% endif %}
+      {% if c.summary %}
+        <p>{{ c.summary }}</p>
+        {% for q in c.summary_quotes %}
+        <blockquote>“{{ q.text }}”{% if not q.verified %} <span class="flag">Quote not found in the documents. Check this one.</span>{% endif %}</blockquote>
+        {% endfor %}
+        {% if c.summary_outdated %}<div class="warn">Levels changed after this summary was written. Update it.</div>{% endif %}
+      {% endif %}
+      {% if c.status == "working" %}<p class="note">The AI is writing the summary. This page updates by itself.</p>
+      {% elif c.blocked %}<p class="note">{{ c.blocked }}</p>
+      {% else %}
+        {% if c.error %}<div class="alert" role="alert">{{ c.error }}</div>{% endif %}
+        <form method="post" action="{{ url_for('recruitment.summarize', candidate_id=c.id) }}">
+          <p><button class="btn">{{ "Update summary and matrix" if c.summary else "Summarize and add to matrix" }}</button></p>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <form class="card" method="post" enctype="multipart/form-data" action="{{ url_for('recruitment.add_document', candidate_id=c.id) }}">
+      <h2>Add a file</h2>
+      <label>File, screenshot or recording<br><input type="file" name="file" accept="{{ accept }}" required></label>
+      <label>Type<br><select name="type">{% for value, name in types.items() %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select></label>
+      <button class="btn">Read file</button>
+      <p class="note">A recording is transcribed with Whisper and deleted afterwards.</p>
+    </form>
+    <div class="card">
+      <h2>Ask the AI</h2>
+      <p class="note">Ask about this candidate's evidence or what to ask in the interview.</p>
+      <p><a class="btn light" href="{{ url_for('recruitment.chat', candidate_id=c.id) }}">Discuss {{ c.code }}</a></p>
+    </div>
+    <form method="post" action="{{ url_for('recruitment.delete_candidate', candidate_id=c.id) }}" onsubmit="return confirm('Delete {{ c.code }} with all documents and levels? This cannot be undone.')">
+      <button class="btn quiet">Delete this candidate</button>
+    </form>
+  </div>
+</div>
+<div class="next"><a class="btn light" href="{{ url_for('recruitment.index') }}">← All candidates</a><a class="btn" href="{{ url_for('recruitment.matrix') }}">Next: matrix →</a></div>
+{% endblock %}

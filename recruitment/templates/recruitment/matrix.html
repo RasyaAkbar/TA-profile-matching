@@ -1,0 +1,66 @@
+{% extends "recruitment/base.html" %}
+{% block content %}
+<h1>2. Matrix</h1>
+<p class="lead">Each candidate sits in the cell of their rounded competence and willingness levels. The ranking adds the two levels with the weights the PM sets (Equation II-5).</p>
+
+<div class="cols">
+  <div>
+    {# Each cell has data-zone; the zone colours are in recruitment/base.html #}
+    <table class="matrix">
+      <tr><th></th><th colspan="5">Competence</th></tr>
+      <tr><th>Willingness</th>{% for x in range(1, 6) %}<th>{{ x }}</th>{% endfor %}</tr>
+      {% for row in grid %}
+      <tr>
+        <th>{{ row.y }}</th>
+        {% for cell in row.cells %}
+        <td data-zone="{{ cell.zone }}" title="{{ cell.zone }}">
+          {% for c in cell.candidates %}<a class="point" href="#{{ c.code }}">{{ c.code }}</a>{% endfor %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+    <div class="legend">
+      <span style="--c:var(--green-soft)">Ready</span><span style="--c:var(--blue-soft)">Able but less willing</span>
+      <span style="--c:var(--amber-soft)">Willing but less able</span><span style="--c:#eef1f5">Not ready</span>
+    </div>
+  </div>
+
+  {% if placed %}
+  <form class="card" method="get">
+    <h2>Axis weights</h2>
+    <label>Weight of competence in %<br><input type="number" name="weight" min="0" max="100" value="{{ weight }}"></label>
+    <p class="note">Willingness gets {{ 100 - weight }}%.</p>
+    <button class="btn">Apply</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if placed %}
+<h2>Ranking</h2>
+<table>
+  <tr><th class="num">Rank</th><th>Candidate</th><th>Zone</th><th class="num">Competence</th><th class="num">Willingness</th><th class="num">Total</th></tr>
+  {% for c in placed %}
+  <tr>
+    <td class="num">{{ loop.index }}</td><td><b>{{ c.code }}</b> {{ c.role }}</td><td>{{ c.point.zone }}</td>
+    <td class="num">{{ "%.2f"|format(c.point.competence) }}</td><td class="num">{{ "%.2f"|format(c.point.willingness) }}</td><td class="num"><b>{{ "%.2f"|format(c.total) }}</b></td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Summaries</h2>
+<div class="grid">
+{% for c in placed %}
+<section class="card" id="{{ c.code }}">
+  <b><a href="{{ url_for('recruitment.candidate', candidate_id=c.id) }}">{{ c.code }} {{ c.role }}</a></b>
+  <p class="note">{{ c.point.zone }}</p>
+  <p>{{ c.summary }}</p>
+  {% if c.summary_outdated %}<div class="warn">Levels changed after this summary was written. Update it on the candidate page.</div>{% endif %}
+</section>
+{% endfor %}
+</div>
+{% else %}
+<div class="warn">No candidates in the matrix yet. Open a candidate and choose “Summarize and add to matrix”.</div>
+{% endif %}
+<div class="next"><a class="btn light" href="{{ url_for('recruitment.index') }}">← Back: candidates</a><a class="btn" href="{{ url_for('recruitment.change_log') }}">Next: change log →</a></div>
+{% endblock %}

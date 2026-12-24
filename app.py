@@ -10,9 +10,11 @@ import os
 from flask import Flask, redirect, render_template, request
 
 import model as M
+from recruitment import recruitment
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__)
+app.register_blueprint(recruitment)  # external candidate selection module, at /recruitment/
 app.config['STATIC_EXPORT'] = False  # True only while export_static.py renders the pages
 
 STEPS = [('data', '1. Data'), ('gate', '2. Gate'), ('weights', '3. ROC weights'),

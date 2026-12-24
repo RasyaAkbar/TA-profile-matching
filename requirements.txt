@@ -1,2 +1,10 @@
 flask>=3.0
 pulp==2.9.0
+# External candidate selection module (recruitment/)
+ollama>=0.6
+jsonschema>=4.20
+pypdf>=5.0
+python-docx>=1.1
+openpyxl>=3.1
+faster-whisper==1.2.1
+av==17.1.0

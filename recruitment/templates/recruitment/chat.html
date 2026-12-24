@@ -1,0 +1,27 @@
+{% extends "recruitment/base.html" %}
+{% block content %}
+<h1>Discuss {{ c.code }}</h1>
+<p class="lead">The AI answers only from {{ c.code }}'s documents and the other candidates' summaries, with quotes. It does not set levels or choose who is hired.</p>
+
+<div class="card">
+{% for m in messages %}
+  <p class="msg me">{{ m.question }}</p>
+  {# m.status is working, done, refused or error #}
+  <div class="msg">
+    <p class="{{ 'note' if m.status in ('working', 'refused') else 'flag' if m.status == 'error' }}">{{ "Thinking…" if m.status == "working" else m.answer }}</p>
+    {% for q in m.quotes %}
+    <blockquote>“{{ q.text }}”{% if not q.verified %} <span class="flag">Quote not found in the documents. Check this one.</span>{% endif %}</blockquote>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="note">For example: “What evidence is there for Figma?” or “What should I ask in the interview?”</p>
+{% endfor %}
+{% if not refresh %}
+<form method="post" action="{{ url_for('recruitment.ask_question', candidate_id=c.id) }}">
+  <p><textarea name="question" rows="3" maxlength="1000" aria-label="Your question" placeholder="Ask about this candidate" required></textarea></p>
+  <button class="btn">Send</button>
+</form>
+{% endif %}
+</div>
+<div class="next"><a class="btn light" href="{{ url_for('recruitment.candidate', candidate_id=c.id) }}">← Back to {{ c.code }}</a><span></span></div>
+{% endblock %}

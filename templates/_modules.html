@@ -1,0 +1,6 @@
+{# The bar above the header in both modules. The static export has no recruitment pages, so it links to the running app. #}
+{% set in_recruitment = request.blueprint == 'recruitment' %}
+<nav class="modules" aria-label="Modules">
+  <a href="{{ link('index') }}"{{ ' aria-current="page"'|safe if not in_recruitment }}>Team re-formation</a>
+  <a href="{{ 'http://127.0.0.1:5000/recruitment/' if static else url_for('recruitment.start') }}"{{ ' aria-current="page"'|safe if in_recruitment }}>External candidate selection</a>
+</nav>
