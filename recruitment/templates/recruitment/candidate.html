@@ -1,7 +1,7 @@
 {% extends "recruitment/base.html" %}
 {% block content %}
 <h1>{{ c.code }} {{ c.role }}</h1>
-<p class="lead">Upload what the candidate sent: CV, LinkedIn PDF, portfolio and certificates for competence, and the interview recording for willingness. Open a file to check its levels.</p>
+<p class="lead">Upload what you have. Every type is optional and one document is enough: CV, LinkedIn PDF, portfolio and certificates support competence, and an interview supports willingness. Open a file to check its levels.</p>
 
 <div class="cols">
   <div>
@@ -17,7 +17,7 @@
           {% if d.status == "working" %}<span class="tag">The AI is reading this file</span>
           {% elif d.status == "transcript" %}<span class="tag amber">Check the transcript</span>
           {% elif d.status == "error" %}<span class="flag">{{ d.error }}</span>
-          {% elif d.flagged %}<span class="tag red">Check {{ d.flagged }} flagged</span>
+          {% elif d.flagged %}<a class="btn" href="{{ url_for('recruitment.document', document_id=d.id) }}#check">Check {{ d.flagged }} flagged level{{ "s" if d.flagged > 1 }} →</a>
           {% else %}<span class="tag green">Done</span>{% endif %}
         </td>
       </tr>
@@ -27,7 +27,8 @@
 
     <h2>Place in the matrix</h2>
     <div class="card">
-      {% if c.point %}<p><b>Competence {{ c.point.competence }}, willingness {{ c.point.willingness }}</b> · {{ c.point.zone }}</p>{% endif %}
+      {% if c.point %}<p><b>Competence {{ c.point.competence }}, willingness {{ c.point.willingness }}</b> · {{ c.point.zone }}{% if c.point.estimated %} <span class="tag amber">Provisional: no {{ c.point.estimated|join(" or ") }} data</span>{% endif %}</p>{% endif %}
+      {% if c.point and c.point.estimated %}<p class="note">What was not assessed gets a neutral level, not a low one. Add a document to replace it.</p>{% endif %}
       {% if c.summary %}
         <p>{{ c.summary }}</p>
         {% for q in c.summary_quotes %}
@@ -36,7 +37,13 @@
         {% if c.summary_outdated %}<div class="warn">Levels changed after this summary was written. Update it.</div>{% endif %}
       {% endif %}
       {% if c.status == "working" %}<p class="note">The AI is writing the summary. This page updates by itself.</p>
-      {% elif c.blocked %}<p class="note">{{ c.blocked }}</p>
+      {% elif c.blocked %}
+        {% set to_check = c.documents|selectattr("status", "equalto", "done")|selectattr("flagged")|list %}
+        {% if to_check %}
+        {% set d = to_check[0] %}{% set left = to_check|sum(attribute="flagged") %}
+        <div class="warn"><b>{{ left }} level{{ "s" if left > 1 }} to check before {{ c.code }} can go into the matrix.</b><br>The quote from the AI was not found word for word in the document. Compare it with the file, then keep or change the level.</div>
+        <p><a class="btn" href="{{ url_for('recruitment.document', document_id=d.id) }}#check">Check flagged level{{ "s" if left > 1 }} →</a></p>
+        {% else %}<p class="note">{{ c.blocked }}</p>{% endif %}
       {% else %}
         {% if c.error %}<div class="alert" role="alert">{{ c.error }}</div>{% endif %}
         <form method="post" action="{{ url_for('recruitment.summarize', candidate_id=c.id) }}">

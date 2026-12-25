@@ -34,9 +34,17 @@ for role in SETTINGS["roles"]:
     ids = [c["id"] for c in skill_criteria(role)] + ["years", "projects", "certificate"] + [t["id"] for t in SETTINGS["traits"]]
     for level, zone in ((5, "Ready"), (3, "Not ready")):
         p = place(role, [{"criterion": i, "level": level} for i in ids])
-        assert p == {"competence": level, "willingness": level, "x": level, "y": level, "zone": zone}
+        assert p == {"competence": level, "willingness": level, "x": level, "y": level, "zone": zone, "estimated": []}
 
 # By hand: (5x0.41 + 4x0.38 + 4x0.38 + 3x0.36 + 3x0.27) / 1.80 = 6.98 / 1.80 = 3.88
 w = {"conscientiousness": 5, "extraversion": 4, "openness": 4, "emotional_stability": 3, "agreeableness": 3}
 assert place("QA tester", [{"criterion": k, "level": v} for k, v in w.items()])["willingness"] == 3.88
+# Every document type is optional: an axis without data is neutral and marked, not low
+cv = [{"criterion": c["id"], "level": 5} for c in skill_criteria("QA tester")] + [{"criterion": i, "level": 5} for i in ("years", "projects")]
+p = place("QA tester", cv)
+assert (p["willingness"], p["estimated"]) == (3, ["willingness"]) and p["competence"] > 4
+p = place("QA tester", [{"criterion": k, "level": v} for k, v in w.items()])
+assert (p["competence"], p["estimated"]) == (3, ["competence"])
+p = place("QA tester", [{"criterion": "certificate", "level": 5}])
+assert p["estimated"] == ["competence", "willingness"] and 3 < p["competence"] < 4
 print("PASS  Scoring rules and SAW")

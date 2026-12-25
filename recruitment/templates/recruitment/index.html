@@ -14,7 +14,7 @@
         <td><a href="{{ url_for('recruitment.candidate', candidate_id=c.id) }}"><b>{{ c.code }}</b></a></td>
         <td>{{ c.role }}</td>
         <td class="num">{{ c.documents|length }}</td>
-        <td>{% if c.point %}<span class="tag {{ {'Ready': 'green', 'Willing but less able': 'amber', 'Not ready': 'red'}.get(c.point.zone, '') }}">{{ c.point.zone }}</span>{% else %}<span class="note">not placed yet</span>{% endif %}</td>
+        <td>{% if c.point %}<span class="tag {{ {'Ready': 'green', 'Willing but less able': 'amber', 'Not ready': 'red'}.get(c.point.zone, '') }}">{{ c.point.zone }}</span>{% if c.point.estimated %} <span class="tag amber">Provisional: no {{ c.point.estimated|join(" or ") }} data</span>{% endif %}{% else %}<span class="note">not placed yet</span>{% endif %}</td>
       </tr>
       {% endfor %}
     </table>

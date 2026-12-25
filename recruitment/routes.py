@@ -20,7 +20,6 @@ worker = ThreadPoolExecutor(max_workers=1)  # one AI job at a time, so the graph
 log = logging.getLogger(__name__)
 
 TYPE_NAMES = {"cv": "CV", "linkedin": "LinkedIn", "portfolio": "Portfolio", "certificate": "Certificate", "interview": "Interview"}
-COMPETENCE = {"cv", "linkedin", "portfolio"}
 REFUSAL = "I can only discuss the candidates in the documents you added. Try asking about their skills, experience, certificates, or interview."
 
 
@@ -70,12 +69,7 @@ def get_candidate(candidate_id):
     ratings = [r for d in done for r in d["ratings"]]
     flagged = sum(d["flagged"] for d in done)
 
-    missing = []
-    if not any(d["type"] in COMPETENCE for d in done):
-        missing.append("a CV, LinkedIn profile or portfolio")
-    if not any(d["type"] == "interview" for d in done):
-        missing.append("an interview")
-    c["blocked"] = (f"Add {' and '.join(missing)} first." if missing
+    c["blocked"] = ("Add at least one document of any type first." if not done
                     else f"Check the flagged levels first ({flagged} left)." if flagged else None)
     c["point"] = None if c["blocked"] else place(c["role"], ratings)
     c["levels"] = json.dumps([[r["id"], r["level"]] for r in ratings])
@@ -236,12 +230,19 @@ def summarize(candidate_id):
         docs = context(c)
         if len(docs) > MAX_CHARS:
             raise UserError("There is too much text to summarize. Remove a document and try again.")
+        estimated = c["point"]["estimated"]
+        about = "main strengths, main gaps, and how willing the candidate seems to be"
+        if estimated:
+            about = (f"only what the documents show. There is no data about the {' and '.join(estimated)} of the candidate: "
+                     "say that this was not assessed and do not guess it")
+        # The zone rests on a neutral level when an axis is estimated, so the AI should not treat it as a fact
+        position = f'The candidate is in the zone "{c["point"]["zone"]}" for' if not estimated else "The candidate applies for"
         r = ask_json(
-            f"You summarize one job candidate for a project manager, in {SETTINGS['summaryLanguage']}. Write 3 to 4 short sentences: main strengths, "
-            "main gaps, and how willing the candidate seems to be. The levels were checked by the project manager, so do not contradict them. "
+            f"You summarize one job candidate for a project manager, in {SETTINGS['summaryLanguage']}. Write 3 to 4 short sentences: {about}. "
+            "The levels were checked by the project manager, so do not contradict them. "
             "Do not name the candidate and do not decide whether to hire. Never mention gender, age, religion, or ethnicity. "
             f"Give 2 to 4 quotes copied word for word from the documents. {DATA_RULE}",
-            f'The candidate is in the zone "{c["point"]["zone"]}" for the role of {c["role"]}.\n{docs}',
+            f"{position} the role of {c['role']}.\n{docs}",
             obj(summary={"type": "string", "minLength": 1}, quotes={"type": "array", "items": TEXT}),
             lambda r: all(in_text(q, c["text"]) for q in r["quotes"]))
         db.run("UPDATE candidates SET summary = ?, summary_quotes = ?, summary_levels = ?, status = 'idle' WHERE id = ?",
@@ -282,7 +283,8 @@ def ask_question(candidate_id):
     recent = db.rows("SELECT question, answer FROM messages WHERE candidate_id = ? AND status = 'done' ORDER BY id DESC LIMIT 3", candidate_id)[::-1]
     message_id = db.run("INSERT INTO messages (candidate_id, question, status) VALUES (?, ?, 'working')", candidate_id, question)
     others = "\n".join(f"{o['code']} ({o['role']}): competence {o['point']['competence']}, willingness {o['point']['willingness']}, "
-                       f"{o['point']['zone']}. {o['summary']}" for o in all_candidates() if o["id"] != candidate_id and o["summary"] and o["point"])
+                       f"{o['point']['zone']}. "
+                       f"{'Not assessed, neutral level used: ' + ', '.join(o['point']['estimated']) + '. ' if o['point']['estimated'] else ''}{o['summary']}" for o in all_candidates() if o["id"] != candidate_id and o["summary"] and o["point"])
 
     def finish(status, answer, quotes="[]"):
         db.run("UPDATE messages SET status = ?, answer = ?, quotes = ? WHERE id = ?", status, answer, quotes, message_id)

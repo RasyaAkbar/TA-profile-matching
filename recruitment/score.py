@@ -81,22 +81,30 @@ def competence_criteria(role):
     ]
 
 
-def _axis(criteria, ratings):
-    """Equations II-1 to II-4. The best level across documents counts. No evidence counts as level 1."""
+def _axis(criteria, ratings, default=1):
+    """Equations II-1 to II-4. The best level across documents counts. A criterion without a rating gets the default level."""
     total = sum(c["importance"] for c in criteria)
     v = 0
     for c in criteria:
-        level = max([1, *(r["level"] for r in ratings if r["criterion"] == c["id"])])
+        level = max((r["level"] for r in ratings if r["criterion"] == c["id"]), default=default)
         v += (c["importance"] / total) * (level / 5)
     return round(v * 5, 2)
 
 
 def place(role, ratings):
-    """Position of one candidate in the 5x5 matrix."""
-    competence = _axis(competence_criteria(role), ratings)
-    willingness = _axis(SETTINGS["traits"], ratings)
+    """Position of one candidate in the 5x5 matrix. Every document type is optional: what was never assessed
+    gets a neutral level, and `estimated` lists the axes where that happened. A certificate alone does not
+    assess the skills, so competence is then still estimated."""
+    rated, neutral = {r["criterion"] for r in ratings}, SETTINGS["missingDataLevel"]
+    estimated = []
+    if not rated & {c["id"] for c in competence_criteria(role) if c["id"] != "certificate"}:
+        estimated.append("competence")
+    if not rated & {t["id"] for t in SETTINGS["traits"]}:
+        estimated.append("willingness")
+    competence = _axis(competence_criteria(role), ratings, neutral if "competence" in estimated else 1)
+    willingness = _axis(SETTINGS["traits"], ratings, neutral if "willingness" in estimated else 1)
     x, y = half_up(competence), half_up(willingness)
-    return {"competence": competence, "willingness": willingness, "x": x, "y": y, "zone": zone(x, y)}
+    return {"competence": competence, "willingness": willingness, "x": x, "y": y, "zone": zone(x, y), "estimated": estimated}
 
 
 def zone(x, y):

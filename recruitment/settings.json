@@ -6,6 +6,7 @@
   "summaryLanguage": "English",
   "skillRubric": "1 = no evidence or only mentioned, 2 = studied, 3 = used in one project, 4 = used in several projects, 5 = led or taught others",
   "teamLacksImportance": 5,
+  "missingDataLevel": 3,
   "roles": {
     "UI/UX designer": [
       {"id": "design_tool", "label": "Design tool (Figma or Adobe XD)", "importance": 3, "teamLacks": false},

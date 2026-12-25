@@ -17,16 +17,22 @@
     <button class="btn">Assess transcript</button>
   </form>
 {% elif d.status == "done" %}
+  {% set first = d.ratings|selectattr("flagged")|first %}
+  {% if d.flagged %}
+  <div class="warn"><b>{{ d.flagged }} level{{ "s" if d.flagged > 1 }} left to check.</b> Choose the right level in the marked row, or keep it, then press “Confirm level”.</div>
+  {% elif d.ratings|selectattr("reviewed")|list %}
+  <p><span class="tag green">All flagged levels are checked</span> <a class="btn" href="{{ url_for('recruitment.candidate', candidate_id=d.candidate_id) }}">Continue with {{ code }} →</a></p>
+  {% endif %}
   <div class="scroll">
   <table>
     <tr><th>Criterion</th><th>Evidence</th><th class="num">AI level</th><th>Level set by the PM</th></tr>
     {% for r in d.ratings %}
-    <tr>
+    <tr{% if r.flagged %} class="check-row"{% if r.id == first.id %} id="check"{% endif %}{% endif %}>
       <td><b>{{ r.label }}</b></td>
       <td>
         {{ r.detail }}
         {% for q in r.quotes %}<blockquote>“{{ q }}”</blockquote>{% endfor %}
-        {% if r.flagged %}<p class="flag">The evidence was not found in the document. Check this level and save it.</p>{% endif %}
+        {% if r.flagged %}<p class="flag">The evidence was not found in the document. Check this level and confirm it.</p>{% endif %}
       </td>
       <td class="num">{{ r.ai_level }}</td>
       <td>
@@ -35,7 +41,7 @@
             {% for n in range(1, 6) %}<option {{ "selected" if n == r.level }}>{{ n }}</option>{% endfor %}
           </select>
           <input type="text" name="reason" maxlength="300" placeholder="Reason (optional)" aria-label="Reason for {{ r.label }}">
-          <button class="btn light">Save</button>
+          <button class="btn{{ "" if r.flagged else " light" }}">{{ "Confirm level" if r.flagged else "Save" }}</button>
         </form>
         {% if r.level != r.ai_level %}<span class="tag amber">changed from {{ r.ai_level }}</span>{% elif r.reviewed %}<span class="tag green">checked</span>{% endif %}
       </td>
